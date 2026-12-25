@@ -1,0 +1,65 @@
+# Example: run a free one-time Radarward check after a deploy. No API key needed.
+# Copy this file into your own repository. It only runs when started manually;
+# to run it after a deploy, call it from your deploy workflow or add your own trigger.
+name: Example post-deploy check
+
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Domain to check
+        required: true
+        default: example.com
+      kind:
+        description: Check type
+        type: choice
+        options: [site, ai, ssl, robots]
+        default: site
+      fail_on_bad:
+        description: Fail the job when there are items to fix
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run Radarward check
+        env:
+          API: https://radarward.com/api/ucretsiz-kontrol
+          SITE: ${{ inputs.site }}
+          KIND: ${{ inputs.kind }}
+          FAIL_ON_BAD: ${{ inputs.fail_on_bad }}
+        run: |
+          payload=$(jq -n --arg site "$SITE" --arg kind "$KIND" '{site: $site, kind: $kind}')
+          if ! created=$(curl -sS --fail-with-body -X POST "$API" \
+            -H "Content-Type: application/json" -d "$payload"); then
+            echo "::error::Check could not be started: $created"
+            exit 1
+          fi
+          id=$(jq -r .id <<<"$created")
+
+          status=pending
+          for _ in $(seq 30); do
+            result=$(curl -sS --fail-with-body "$API/$id")
+            status=$(jq -r .status <<<"$result")
+            [[ "$status" == done || "$status" == failed ]] && break
+            sleep 2
+          done
+
+          jq . <<<"$result"
+          jq -r '"### Radarward\n\n\(.summary)\n",
+            (.items[] | "- **\(.status)** \(.title): \(.detail)"),
+            "\n[Report](\(.report_url))"' <<<"$result" >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$status" != done ]]; then
+            echo "::error::Check did not complete (status: $status)"
+            exit 1
+          fi
+          if [[ "$FAIL_ON_BAD" == true ]] && (( $(jq '.counts.bad' <<<"$result") > 0 )); then
+            echo "::error::Radarward found items to fix"
+            exit 1
+          fi
