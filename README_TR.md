@@ -13,6 +13,8 @@
 
 Hiçbiri paket kurulumu gerektirmez.
 
+> API `title`, `detail` ve `summary` metinlerini Türkçe döndürür; bazı betik mesajları da Türkçedir. Alan adları, durum değerleri ve hata kodları İngilizcedir; kodunuzda bunları kullanın.
+
 ## API özeti
 
 ### 1. Kontrolü başlatın
@@ -71,6 +73,8 @@ Hiçbiri paket kurulumu gerektirmez.
   "summary": "example.com: Sorun bulunmadı. 0 düzeltilecek, 0 iyileştirilebilecek, 3 sorunsuz madde."
 }
 ```
+
+Bu örnekte `detail`, sertifikanın bitmesine 59 gün olduğunu; `summary`, sorun bulunmadığını söyler.
 
 - `status`: `done` tamamlandı, `failed` site kontrol edilemedi. Örnekler başka bir değer görürse 2 saniye arayla yeniden sorar.
 - `items[].status`: `bad`, `warn`, `ok` veya `info`. `info` maddeleri `counts` içinde yer almaz.
