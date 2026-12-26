@@ -97,7 +97,7 @@ Workflow yalnızca elle (`workflow_dispatch`) çalışır ve secret gerektirmez.
 
 ## Sürekli izleme
 
-Bu API tek seferlik bir ön kontroldür; uyarı göndermez ve geçmiş tutmaz. 7/24 izleme, uyarılar ve tam site taraması için [Radarward paketlerine](https://radarward.com/fiyatlandirma), anahtarlı REST API ve yayın sonrası tarama için [API belgesine](https://radarward.com/api-belgesi) bakın.
+Bu API tek seferlik bir ön kontroldür; uyarı göndermez ve geçmiş tutmaz. 7/24 izleme, uyarılar ve tam site taraması için [Radarward paketlerine](https://radarward.com/fiyatlandirma), anahtarlı REST API ve MCP bağlantısı için [API belgesine](https://radarward.com/api-belgesi) bakın.
 
 ## İlgili repolar
 
