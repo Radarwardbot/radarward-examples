@@ -109,6 +109,8 @@ To connect your AI assistant, use the [MCP server](https://github.com/Radarwardb
 
 - [radarward-skills](https://github.com/Radarwardbot/radarward-skills): Free check skill for AI agents
 - [radarward-mcp](https://github.com/Radarwardbot/radarward-mcp): MCP server guide and templates
+- [radarward-check](https://github.com/Radarwardbot/radarward-check): Free open-source command-line tool and GitHub Action for a one-time website check
+- [awesome-website-monitoring](https://github.com/Radarwardbot/awesome-website-monitoring): Curated list of tools and resources for technical SEO and website monitoring
 
 ## License
 

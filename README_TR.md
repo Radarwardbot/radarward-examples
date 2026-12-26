@@ -109,6 +109,8 @@ Yapay zekâ asistanınızı bağlamak için Pro ve üzeri paketlerdeki [MCP sunu
 
 - [radarward-skills](https://github.com/Radarwardbot/radarward-skills): Yapay zekâ ajanları için ücretsiz kontrol skill'i
 - [radarward-mcp](https://github.com/Radarwardbot/radarward-mcp): MCP sunucusu rehberi ve şablonları
+- [radarward-check](https://github.com/Radarwardbot/radarward-check): Tek seferlik site kontrolü için ücretsiz, açık kaynaklı komut satırı aracı ve GitHub Action
+- [awesome-website-monitoring](https://github.com/Radarwardbot/awesome-website-monitoring): Teknik SEO ve web sitesi izleme araçları ile kaynaklarının seçilmiş listesi
 
 ## Lisans
 
