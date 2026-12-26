@@ -1,21 +1,23 @@
-# Radarward API Örnekleri
+# Radarward API Examples
 
-[Radarward](https://radarward.com)'ın anahtarsız, ücretsiz site kontrolü API'si için başlangıç örnekleri. Kontrolü Radarwardbot yapar: teknik SEO, güvenlik başlıkları, hız, SSL ve yapay zekâ erişimi.
+**English** · [Türkçe](README_TR.md)
 
-*Starter examples for the free, keyless Radarward website check API: curl, Node.js, Python, and GitHub Actions.*
+Starter examples for the free, keyless website check API of [Radarward](https://radarward.com). Radarwardbot runs the check: technical SEO, security headers, speed, SSL and AI access.
 
-| Örnek | Çalıştırma | Gereken |
+| Example | Run | Requires |
 | --- | --- | --- |
 | [curl](curl/check.sh) | `sh curl/check.sh example.com site` | curl 7.76+ |
 | [Node.js `fetch`](node/check.mjs) | `node node/check.mjs example.com site` | Node.js 18+ |
 | [Python `urllib`](python/check.py) | `python python/check.py example.com site` | Python 3.9+ |
-| [GitHub Actions](.github/workflows/example-post-deploy-check.yml) | **Actions → Example post-deploy check → Run workflow** | Yok |
+| [GitHub Actions](.github/workflows/example-post-deploy-check.yml) | **Actions → Example post-deploy check → Run workflow** | Nothing |
 
-Hiçbiri paket kurulumu gerektirmez.
+None of them needs a package installation.
 
-## API özeti
+> The API returns its `title`, `detail` and `summary` texts in Turkish, and some script messages are in Turkish too. Field names, status values and error codes are in English, so use those in your code.
 
-### 1. Kontrolü başlatın
+## API overview
+
+### 1. Start a check
 
 `POST https://radarward.com/api/ucretsiz-kontrol`
 
@@ -23,14 +25,14 @@ Hiçbiri paket kurulumu gerektirmez.
 { "site": "example.com", "kind": "site" }
 ```
 
-İki alan da zorunludur. `kind` şunlardan biridir:
+Both fields are required. `kind` is one of:
 
-| Değer | Kontrol | `score` |
+| Value | Check | `score` |
 | --- | --- | --- |
-| `site` | Ana sayfanın genel ön kontrolü | 0-100 |
-| `ai` | Yapay zekâ botlarının erişimi ve llms.txt | 0-100 |
-| `ssl` | SSL sertifikası ve alan adı süresi | `null` |
-| `robots` | Googlebot erişimi, noindex ve robots.txt | `null` |
+| `site` | General pre-check of the homepage | 0-100 |
+| `ai` | AI crawler access and llms.txt | 0-100 |
+| `ssl` | SSL certificate and domain expiry | `null` |
+| `robots` | Googlebot access, noindex and robots.txt | `null` |
 
 `201 Created`:
 
@@ -42,11 +44,11 @@ Hiçbiri paket kurulumu gerektirmez.
 }
 ```
 
-### 2. Sonucu alın
+### 2. Get the result
 
 `GET https://radarward.com/api/ucretsiz-kontrol/<id>`
 
-`200 OK` (`example.com`, `ssl`, kısaltılmış):
+`200 OK` (`example.com`, `ssl`, shortened):
 
 ```json
 {
@@ -72,38 +74,42 @@ Hiçbiri paket kurulumu gerektirmez.
 }
 ```
 
-- `status`: `done` tamamlandı, `failed` site kontrol edilemedi. Örnekler başka bir değer görürse 2 saniye arayla yeniden sorar.
-- `items[].status`: `bad`, `warn`, `ok` veya `info`. `info` maddeleri `counts` içinde yer almaz.
-- `site` türünde `items` yalnızca öne çıkan maddeleri içerebilir; toplamlar `counts` alanındadır.
-- Yanıtta ayrıca `upgrade_url` ve `next_step` alanları bulunur.
+In this sample, `detail` says that the certificate expires in 59 days, and `summary` says that no problems were found.
 
-### Hatalar
+- `status`: `done` means completed, `failed` means the site could not be checked. If the examples see any other value, they ask again every 2 seconds.
+- `items[].status`: `bad`, `warn`, `ok` or `info`. `info` items are not included in `counts`.
+- For `site`, `items` may contain only the most important items; the totals are in `counts`.
+- The response also contains the `upgrade_url` and `next_step` fields.
 
-| Yanıt | Anlamı |
+### Errors
+
+| Response | Meaning |
 | --- | --- |
-| `400 invalid_input` | Alan eksik veya `kind` geçersiz |
-| `400 domain_invalid` | Geçerli bir alan adı değil |
-| `400 invalid_id` | Kimlik biçimi hatalı |
-| `404 not_found` | Kontrol bulunamadı |
-| `429 rate_limited` | Çok sayıda kontrol istendi; bir süre bekleyin |
-| `200`, `status: failed`, `error: robots_blocked` | robots.txt Radarwardbot'a izin vermiyor |
-| `200`, `status: failed`, `error: unreachable` | Site yanıt vermedi veya alan adı bulunamadı |
+| `400 invalid_input` | A field is missing or `kind` is invalid |
+| `400 domain_invalid` | Not a valid domain name |
+| `400 invalid_id` | The ID format is wrong |
+| `404 not_found` | Check not found |
+| `429 rate_limited` | Too many checks were requested; wait for a while |
+| `200`, `status: failed`, `error: robots_blocked` | robots.txt does not allow Radarwardbot |
+| `200`, `status: failed`, `error: unreachable` | The site did not respond or the domain was not found |
 
-Kesin hız sınırı yayımlanmamıştır. Örnekleri döngüde veya sık aralıklı zamanlanmış işlerde çalıştırmayın. Kısa süre içinde aynı istek önceki sonucu döndürebilir; `checked_at` alanına bakın. Sonuç sayfasını bağlantıyı bilen herkes açabilir.
+No exact rate limit is published. Do not run the examples in a loop or in frequently scheduled jobs. The same request within a short time may return the previous result; see the `checked_at` field. Anyone who has the link can open the result page.
 
 ## GitHub Actions
 
-Workflow yalnızca elle (`workflow_dispatch`) çalışır ve secret gerektirmez. Dosyayı kendi reponuzun `.github/workflows/` klasörüne kopyalayın. Sonuç iş özetine yazılır; `fail_on_bad` seçilirse düzeltilecek madde olduğunda iş başarısız olur.
+The workflow runs only when started manually (`workflow_dispatch`) and needs no secrets. Copy the file into the `.github/workflows/` folder of your own repository. The result is written to the job summary. If you select `fail_on_bad`, the job fails when there are items to fix.
 
-## Sürekli izleme
+## Continuous monitoring
 
-Bu API tek seferlik bir ön kontroldür; uyarı göndermez ve geçmiş tutmaz. 7/24 izleme, uyarılar ve tam site taraması için [Radarward paketlerine](https://radarward.com/fiyatlandirma), anahtarlı REST API ve MCP bağlantısı için [API belgesine](https://radarward.com/api-belgesi) bakın.
+This API is a one-time pre-check; it sends no alerts and keeps no history. For 24/7 monitoring, alerts and full site scans, see the [Radarward plans](https://radarward.com/fiyatlandirma). For the REST API with a key, see the [API documentation](https://radarward.com/api-belgesi).
 
-## İlgili repolar
+To connect your AI assistant, use the [MCP server](https://github.com/Radarwardbot/radarward-mcp), available on Pro and above. It has read and write tools. Existing keys stay read-only; the write tools need a key created with **Okuma ve yazma** (read and write) access.
 
-- [radarward-skills](https://github.com/Radarwardbot/radarward-skills): Yapay zekâ ajanları için ücretsiz kontrol skill'i
-- [radarward-mcp](https://github.com/Radarwardbot/radarward-mcp): MCP sunucusu rehberi ve şablonları
+## Related repositories
 
-## Lisans
+- [radarward-skills](https://github.com/Radarwardbot/radarward-skills): Free check skill for AI agents
+- [radarward-mcp](https://github.com/Radarwardbot/radarward-mcp): MCP server guide and templates
+
+## License
 
 [MIT](LICENSE)
